@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đêm Giáng Sinh Thất Lạc</title>
+  <style>
+    /* Phông chữ có đủ dấu tiếng Việt: Segoe UI (Windows 10/11) cho giao diện, Cambria/Times cho lá thư. */
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", Tahoma, Arial, sans-serif;
+      --serif: "Cambria", "Noto Serif", Georgia, "Times New Roman", serif;
+      --gold: #f3c96b;
+      --paper-ink: #2d2633;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; color: #fff9e9;
+      background:
+        radial-gradient(1100px 520px at 16% -8%, rgba(64, 205, 186, 0.18), transparent 62%),
+        radial-gradient(900px 460px at 88% 2%, rgba(102, 146, 255, 0.2), transparent 64%),
+        radial-gradient(1300px 700px at 50% 110%, rgba(18, 82, 128, 0.65), transparent 70%),
+        linear-gradient(180deg, #04101f 0%, #071c36 46%, #0c2a49 100%);
+      background-attachment: fixed;
+    }
+    /* Tuyết rơi nền trang: ba lớp bông tuyết trôi chậm (tắt khi người dùng chọn giảm chuyển động). */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5;
+      background-image:
+        radial-gradient(1.6px 1.6px at 24px 32px, rgba(255, 255, 255, 0.9) 50%, transparent 54%),
+        radial-gradient(2px 2px at 138px 96px, rgba(255, 255, 255, 0.75) 50%, transparent 54%),
+        radial-gradient(1.4px 1.4px at 72px 180px, rgba(226, 242, 255, 0.7) 50%, transparent 54%),
+        radial-gradient(2.4px 2.4px at 210px 44px, rgba(255, 255, 255, 0.6) 50%, transparent 54%);
+      background-size: 260px 260px, 340px 340px, 220px 220px, 420px 420px;
+      animation: snow-fall 22s linear infinite;
+    }
+    @keyframes snow-fall { to { background-position: 36px 260px, -52px 340px, 18px 220px, -30px 420px; } }
+    @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+    main { width: min(980px, 100%); position: relative; z-index: 1; padding: 20px 14px 26px; }
+
+    h1 {
+      font-family: var(--serif); font-size: clamp(1.55rem, 3.6vw, 2.25rem); font-weight: 700;
+      margin: 0 0 14px; text-align: center; letter-spacing: 0.4px; line-height: 1.2;
+      background: linear-gradient(180deg, #fff6cf 10%, #f5c964 55%, #d99f3d 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 12px rgba(255, 196, 84, 0.28));
+    }
+    h1::after {
+      content: ""; display: block; width: 120px; height: 2px; margin: 10px auto 0; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    #hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 0.95rem; user-select: none; }
+    #level-name {
+      padding: 7px 16px; border-radius: 999px; color: #dcefff; letter-spacing: 0.2px;
+      background: linear-gradient(180deg, rgba(16, 44, 78, 0.85), rgba(8, 26, 48, 0.85));
+      border: 1px solid rgba(140, 196, 233, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 8, 20, 0.35);
+    }
+    #hud-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    #gifts {
+      padding: 7px 16px; border-radius: 999px; font-weight: 600; letter-spacing: 0.2px; color: #ffe6a8;
+      background: linear-gradient(180deg, rgba(255, 236, 190, 0.16), rgba(255, 200, 110, 0.07));
+      border: 1px solid rgba(243, 201, 107, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 8, 20, 0.3);
+    }
+    #gifts::before { content: "🎁"; margin-right: 6px; font-size: 0.95em; }
+    #gift-bar { width: 104px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+    #gift-fill { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #6fd6bd, #ffd777); transition: width 0.28s ease; }
+
+    canvas {
+      display: block; width: 100%; height: auto; background: #102c52; border-radius: 16px;
+      border: 1px solid rgba(190, 224, 255, 0.28);
+      box-shadow: 0 0 0 3px rgba(243, 201, 107, 0.5), 0 0 0 5px rgba(5, 17, 33, 0.95), 0 22px 55px rgba(0, 6, 18, 0.65), inset 0 0 60px rgba(0, 0, 0, 0.35);
+      outline: none;
+    }
+    canvas:focus-visible { box-shadow: 0 0 0 3px rgba(243, 201, 107, 0.95), 0 0 0 5px rgba(5, 17, 33, 0.95), 0 0 28px rgba(255, 208, 112, 0.38), 0 22px 55px rgba(0, 6, 18, 0.65); }
+
+    #controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 16px 0 0; font-size: 0.86rem; color: #b9d5ea; }
+    #controls span { white-space: nowrap; }
+    #controls kbd {
+      display: inline-block; min-width: 1.6em; padding: 2px 7px; margin: 0 1px; border-radius: 6px; text-align: center;
+      background: linear-gradient(180deg, rgba(226, 241, 255, 0.16), rgba(180, 214, 240, 0.08));
+      border: 1px solid rgba(180, 214, 240, 0.36); border-bottom-width: 2px;
+      color: #eef8ff; font: 600 0.78rem "Segoe UI", "Noto Sans", "DejaVu Sans", Tahoma, Arial, sans-serif;
+    }
+
+    /* Khung thoại: cả màn hình mờ đi, ở giữa là tờ giấy kem có con dấu sáp đỏ. */
+    .scene {
+      position: fixed; inset: 0; z-index: 3; display: flex; padding: 30px 16px; overflow: auto;
+      background: radial-gradient(900px 520px at 50% 26%, rgba(12, 32, 60, 0.55), rgba(3, 10, 22, 0.84) 72%), rgba(3, 10, 22, 0.5);
+      backdrop-filter: blur(2px);
+      animation: backdrop-in 0.24s ease-out;
+    }
+    @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+    .scene[hidden] { display: none; }
+    .scene:focus { outline: none; }
+    .scene [hidden] { display: none !important; }
+    .paper {
+      position: relative; margin: auto; width: min(760px, 100%);
+      padding: clamp(26px, 4vw, 44px) clamp(20px, 4.4vw, 54px) clamp(26px, 3.6vw, 38px);
+      border-radius: 20px; color: var(--paper-ink);
+      background:
+        radial-gradient(130% 90% at 50% -12%, rgba(255, 255, 255, 0.9), transparent 58%),
+        repeating-linear-gradient(0deg, rgba(132, 104, 66, 0.035) 0 2px, transparent 2px 5px),
+        linear-gradient(180deg, #fdf8ec, #f7edd8 62%, #f0e2c6);
+      border: 1px solid rgba(154, 112, 58, 0.5);
+      box-shadow: 0 34px 80px rgba(0, 6, 18, 0.7), 0 0 0 1px rgba(232, 200, 142, 0.9), 0 0 0 8px rgba(255, 246, 224, 0.07);
+      animation: paper-in 0.28s ease-out;
+    }
+    @keyframes paper-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .scene, .paper { animation: none; } }
+    /* Con dấu sáp đỏ ở đỉnh tờ giấy */
+    .paper::before {
+      content: "✦"; position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+      font-size: 1.05rem; color: #ffe6a8;
+      background: radial-gradient(circle at 35% 30%, #d6483f, #96201f 72%);
+      box-shadow: 0 8px 18px rgba(90, 10, 10, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(70, 8, 8, 0.5);
+    }
+    .kicker { margin: 2px 0 4px; text-align: center; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #a57c41; }
+    .paper h2 {
+      margin: 0; text-align: center; font-family: var(--serif); font-weight: 700; line-height: 1.28;
+      font-size: clamp(1.28rem, 2.7vw, 1.78rem); color: #7b2f21;
+    }
+    .paper h2::after { content: ""; display: block; width: 92px; height: 2px; margin: 13px auto 0; border-radius: 2px; background: linear-gradient(90deg, transparent, #d7a750, transparent); }
+
+    #scene-text, #scene-letter {
+      margin: 16px 0 0; font-family: var(--serif); font-size: clamp(1.02rem, 1.55vw, 1.17rem);
+      line-height: 1.78; color: var(--paper-ink); letter-spacing: 0.1px;
+    }
+    .letter-line { display: block; margin: 0 0 0.42em; }
+    .letter-line:last-child { margin-bottom: 0; }
+    .letter-salute { font-weight: 700; font-style: italic; color: #8e2a2a; font-size: 1.06em; }
+    .letter-sign { text-align: right; font-style: italic; color: #6f4c2c; margin-top: 0.55em; }
+    .letter-question {
+      margin-top: 1em; padding: 11px 15px; border-radius: 12px; font-weight: 700; color: #7c2219;
+      background: linear-gradient(180deg, rgba(214, 72, 63, 0.11), rgba(214, 72, 63, 0.05));
+      border-left: 4px solid #c4483d;
+    }
+
+    #scene-images { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 22px 0 8px; }
+    #scene-images img {
+      width: 100%; max-width: 430px; height: auto; border-radius: 8px; background: #102c52;
+      border: 8px solid #fffdf6; box-shadow: 0 16px 34px rgba(46, 32, 8, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.08);
+      transform: rotate(-1.2deg); transition: transform 0.25s ease;
+    }
+    #scene-images img:hover { transform: rotate(0deg) scale(1.01); }
+    #scene-images.final img { max-width: 212px; }
+    #scene-images.final img:nth-child(1) { transform: rotate(-2.2deg); }
+    #scene-images.final img:nth-child(2) { transform: rotate(1deg) translateY(-5px); }
+    #scene-images.final img:nth-child(3) { transform: rotate(-1.2deg); }
+
+    #scene-next {
+      display: block; margin: 24px auto 2px; border: 0; border-radius: 999px; padding: 13px 32px; cursor: pointer;
+      font: 700 1rem "Segoe UI", "Noto Sans", "DejaVu Sans", Tahoma, Arial, sans-serif; letter-spacing: 0.02em; color: #fff7e6;
+      background: linear-gradient(180deg, #c9463c, #9a2420);
+      box-shadow: 0 12px 26px rgba(154, 36, 32, 0.38), 0 0 0 2px rgba(243, 201, 107, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    #scene-next:hover, #scene-next:focus-visible { transform: translateY(-1px); filter: brightness(1.08); outline: 3px solid rgba(255, 218, 130, 0.9); outline-offset: 3px; }
+    #scene-next:active { transform: translateY(1px); }
+
+    #scene-choice { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 22px 0 6px; }
+    #scene-choice button {
+      border: 0; cursor: pointer; border-radius: 999px;
+      font: 700 1.02rem "Segoe UI", "Noto Sans", "DejaVu Sans", Tahoma, Arial, sans-serif; letter-spacing: 0.02em;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    #scene-yes {
+      padding: 14px 38px; color: #fff7e6; background: linear-gradient(180deg, #d74d40, #a3261f);
+      box-shadow: 0 14px 30px rgba(163, 38, 31, 0.42), 0 0 0 2px rgba(243, 201, 107, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    #scene-yes:hover, #scene-yes:focus-visible { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); outline: 3px solid rgba(255, 218, 130, 0.9); outline-offset: 3px; }
+    #scene-no {
+      padding: 12px 28px; font-weight: 600; color: #3a4757;
+      background: linear-gradient(180deg, #f4f7fb, #e2e8f0);
+      box-shadow: inset 0 0 0 1.5px rgba(62, 74, 88, 0.35), 0 8px 18px rgba(20, 30, 45, 0.28);
+    }
+    #scene-no:hover, #scene-no:focus-visible { filter: brightness(1.04); outline: 3px solid rgba(160, 190, 220, 0.8); outline-offset: 3px; }
+    #scene-no.floating { position: fixed; z-index: 5; margin: 0; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(62, 74, 88, 0.35); }
+
+    #scene-blessing {
+      margin: 20px auto 4px; max-width: 580px; text-align: center; font-family: var(--serif);
+      font-size: clamp(1.05rem, 1.6vw, 1.22rem); font-weight: 700; color: #77271d; padding: 15px 20px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 225, 152, 0.62), rgba(255, 206, 120, 0.26));
+      border: 1px solid rgba(197, 146, 66, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    #scene-reward { text-align: center; margin: 18px 0 0; }
+    #scene-reward a {
+      display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 14px 34px;
+      font-weight: 700; text-decoration: none; color: #fff7e6;
+      background: linear-gradient(180deg, #2f9170, #1d674c);
+      box-shadow: 0 14px 30px rgba(29, 103, 76, 0.4), 0 0 0 2px rgba(243, 201, 107, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    #scene-reward a::before { content: "🎁"; font-size: 1.1em; }
+    #scene-reward a:hover, #scene-reward a:focus-visible { transform: translateY(-2px); filter: brightness(1.08); outline: 3px solid rgba(255, 218, 130, 0.9); outline-offset: 3px; }
+
+    #status { color: #a92626; font-size: 0.95rem; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 640px) {
+      main { padding: 14px 8px 18px; }
+      #gift-bar { display: none; }
+      #controls { font-size: 0.8rem; gap: 6px 12px; }
+      .scene { padding: 22px 10px; }
+      .paper { padding: 24px 18px 26px; border-radius: 16px; }
+      #scene-images img { max-width: 100%; border-width: 6px; }
+      #scene-images.final { gap: 10px; }
+      #scene-images.final img { display: block; max-width: 100%; transform: none; }
+      #scene-choice { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <h1>Đêm Giáng Sinh Thất Lạc</h1>
+    <div id="hud">
+      <span id="level-name">Màn 1: Chặng đầu tìm quà</span>
+      <div id="hud-right">
+        <div id="gift-bar" aria-hidden="true"><i id="gift-fill"></i></div>
+        <span id="gifts" aria-live="polite">Quà 0/8</span>
+      </div>
+    </div>
+    <canvas id="canvas" width="960" height="576" tabindex="0" aria-label="Game phiêu lưu nhặt quà Giáng Sinh"></canvas>
+    <p id="controls">
+      <span><kbd>A</kbd><kbd>D</kbd> hoặc <kbd>←</kbd><kbd>→</kbd>: đi</span>
+      <span><kbd>Space</kbd> hoặc <kbd>W</kbd>: nhảy</span>
+      <span><kbd>E</kbd>: tương tác</span>
+      <span><kbd>R</kbd>: chơi lại màn</span>
+    </p>
+    <section id="scene" class="scene" role="dialog" aria-modal="true" aria-labelledby="scene-title" tabindex="-1">
+      <div class="paper">
+        <p id="scene-kicker" class="kicker"></p>
+        <h2 id="scene-title"></h2>
+        <p id="scene-text"></p>
+        <div id="scene-images"></div>
+        <p id="scene-letter"></p>
+        <div id="scene-choice" hidden>
+          <button id="scene-yes" type="button"></button>
+          <button id="scene-no" type="button"></button>
+        </div>
+        <p id="scene-blessing" hidden></p>
+        <p id="scene-reward" hidden><a id="scene-gift" target="_blank" rel="noopener noreferrer"></a></p>
+        <p id="status" aria-live="assertive"></p>
+        <button id="scene-next" type="button" hidden>Bắt đầu hành trình</button>
+      </div>
+    </section>
+    <p class="sr-only" id="instructions">Dùng A và D hoặc phím mũi tên trái, phải để đi; Space, W hoặc mũi tên lên để nhảy; E để tiếp tục hoặc tương tác; R để chơi lại màn.</p>
+  </main>
+  <script type="module" src="game.js?v=23"></script>
+</body>
+</html>
